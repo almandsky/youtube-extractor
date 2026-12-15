@@ -1,0 +1,55 @@
+# AGENTS.md
+
+**youtube-extractor**: Extracts a YouTube video's transcript, its detailed metadata (title, description and more), and screenshots of the key moments, chosen from an understanding of the video.
+
+This codebase is yours to build on. The rules below record what has been decided so far. If one looks wrong, say so and propose a change; don't work around it.
+
+## Start of session
+
+1. Read `MEMORY.md`. It is a short index of what earlier sessions learned. Open a topic file only when its line is relevant to the task.
+2. If the task touches an open question, check "Open" in `docs/decisions.md`.
+
+Don't bulk-read `memory/log/`. Logs are raw notes waiting to be distilled.
+
+## Map
+
+- No code yet. Add one line per folder as it appears, and the files people edit most.
+- Stack: Python. `youtube-transcript-api` for transcripts, `yt-dlp` for metadata and for the video that screenshots are cut from (D-002).
+- `docs/decisions.md`: where output goes and how key moments are chosen are still open there.
+
+## Commands
+
+- None yet. When code lands, add setup, the narrowest test command, and how to run a single test. Keep only commands that work.
+
+## Rules
+
+1. **This repo is public.** Never commit credentials (proxy logins, cookie files, API keys, `.env`), and keep personal details out of code, docs and `memory/`. Why: everything pushed to GitHub is world-readable. `memory/MEMORY_*.md` is gitignored because a machine-level Codex hook writes turn dumps there (D-001).
+2. **Transcript timestamps survive from fetch to output.** Keep each segment's start and duration; never join the text into one string and drop them. Why: screenshots are taken at the times of key moments, so the transcript is the clock. Before you write transcript-fetching code, read `memory/topics/fetching-transcripts.md`.
+3. **Tests don't call YouTube or a model.** Use saved fixtures, and make live calls only when the user asks. Why: YouTube blocks IPs that send many requests, and model calls cost money.
+
+## Done means
+
+- The change does what was asked, and nothing the user didn't ask for.
+- You ran the smallest check that proves it, and you report what you ran, what you didn't run, and why.
+- You don't claim it works somewhere you didn't test. Passing locally doesn't prove it works in production.
+- Docs and memory are updated when behavior or a convention changed.
+
+## Memory
+
+Repo memory is shared by every agent and person working here. It holds what the next session needs and can't get from the code or git history. Details: `memory/README.md`.
+
+- **During work**, append notes to `memory/log/YYYY-MM-DD-<slug>.md`: one file per session, at most about 30 lines. Never overwrite another session's log.
+- **Durable lessons** (a convention, a gotcha, a decision, a correction from the user) go in `memory/topics/<slug>.md`, with one line added to `MEMORY.md`. If a topic is wrong or stale, edit or delete it. Don't append a "supersedes" note.
+- **Not memory:** progress status, PR numbers, deploy SHAs (git and PRs hold those), secrets, and personal details about people.
+- If the user corrects you in a way that will apply again, save it as a `feedback` topic with the reason.
+- If `MEMORY.md` is over 150 lines, distill before adding more (see `memory/README.md`).
+
+## Skills
+
+Project skills live in `.agents/skills/<name>/SKILL.md`. Codex and Antigravity read that folder directly. `.claude/skills/<name>` holds symlinks to it for Claude Code. After you add or rename a skill, run `.agents/sync-skills.sh`. Always edit the copy in `.agents/`.
+
+## Changing these instructions
+
+- Propose edits to this file, `CLAUDE.md` or a skill to the user. Don't make them silently.
+- Record each accepted change in `memory/ledger.md`: what went wrong, what changed, and what it should fix. Later sessions record whether it worked.
+- Narrow a rule ("only when ...") instead of deleting one that helped. Delete rules the agent follows without being told.

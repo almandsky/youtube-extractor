@@ -1,0 +1,9 @@
+
+# agent setup (project-init)
+CLAUDE.local.md
+.claude/settings.local.json
+reports/agent-learning/
+# turn dumps from a machine-level Codex notify hook (D-001); check_memory.py still reports them
+memory/MEMORY_*.md
+# credentials, such as proxy logins (AGENTS.md rule 1)
+.env

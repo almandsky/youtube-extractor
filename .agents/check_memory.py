@@ -73,9 +73,12 @@ def main() -> int:
         missing = [k for k in REQUIRED if not re.search(rf"^{k}:\s*\S", fm, re.M)]
         if missing:
             problems.append(f"{p.relative_to(ROOT)} frontmatter lacks: {', '.join(missing)}.")
-        t = re.search(r"^type:\s*(\S+)", fm, re.M)
-        if t and t.group(1) not in TYPES:
-            problems.append(f"{p.relative_to(ROOT)} has type '{t.group(1)}'; use one of {', '.join(TYPES)}.")
+        kind = re.search(r"^type:\s*(\S+)", fm, re.M)
+        if kind and kind.group(1) not in TYPES:
+            problems.append(f"{p.relative_to(ROOT)} has type '{kind.group(1)}'; use one of {', '.join(TYPES)}.")
+        if kind and kind.group(1) == "feedback" and not re.search(r"applies when:", t, re.I):
+            problems.append(f"{p.relative_to(ROOT)} is a feedback topic without an \"**Applies when:**\" line. Add one that says "
+                            "which situations the correction covers, so it isn't applied everywhere (memory/README.md, Topic format).")
 
     linked = set(re.findall(r"\]\(memory/topics/([A-Za-z0-9][\w.-]*)\.md\)", text))
     for slug in sorted(linked - set(topics)):

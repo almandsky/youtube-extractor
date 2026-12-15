@@ -7,6 +7,18 @@ Write the prediction **before** you see the result, and fill in the outcome afte
 
 Outcomes: `pending` · `kept` (it fixed what it predicted) · `narrowed` (kept, with a condition) · `rejected` (made things worse or did nothing; say what) · `not evaluated` (never got a fair test; say why).
 
+## L-003 · 2026-12-15 · rules name their enforcer; corrections become checks first
+- **Problem:** rules were prose, with nothing saying which were checked. Two already were: rule 3 by the `offline` fixture from the first day of code, and rule 2 by a CLI test. A correction saved only as a `feedback` topic stays unchecked, with no scope.
+- **Change:**
+  - each rule in `AGENTS.md` ends with what enforces it; rule 1 names the missing part (a secret scanner);
+  - the corrections line now asks for a check first;
+  - `memory/README.md` gains "Corrections: checks before prose" and an "Applies when" line;
+  - `check_memory.py` reports unscoped `feedback` topics.
+  - From project-initializer L-007.
+- **Predicts:** (1) the next recurring correction gets a proposed check, or a reason why not; (2) new rules carry `Enforced by` or `Not enforced`; (3) no test reaches the network (the fixture fails it). Check with learning-loop after about 20 sessions.
+- **Models:** claude-opus-5-5.
+- **Outcome:** pending
+
 ## L-002 · 2026-12-14 · AGENTS.md > Map and Commands; skills youtube-extract and youtube-find
 - **Problem:** the first code landed, so Map and Commands were placeholders. The owner asked for skills that any coding agent can use.
 - **Change:** filled in Map and Commands (no rule changed), and added the two skills.

@@ -28,9 +28,9 @@ Don't bulk-read `memory/log/`. Logs are raw notes waiting to be distilled.
 
 ## Rules
 
-1. **This repo is public.** Never commit credentials (proxy logins, cookie files, API keys, `.env`), and keep personal details out of code, docs and `memory/`. Why: everything pushed to GitHub is world-readable. `memory/MEMORY_*.md` is gitignored because a machine-level Codex hook writes turn dumps there (D-001).
-2. **Transcript timestamps survive from fetch to output.** Keep each segment's start and duration; never join the text into one string and drop them. Why: screenshots are taken at the times of key moments, so the transcript is the clock. Before you write transcript-fetching code, read `memory/topics/fetching-transcripts.md`.
-3. **Tests don't call YouTube or a model.** Use saved fixtures, and make live calls only when the user asks. Why: YouTube blocks IPs that send many requests, and model calls cost money.
+1. **This repo is public.** Never commit credentials (proxy logins, cookie files, API keys, `.env`), and keep personal details out of code, docs and `memory/`. Why: everything pushed to GitHub is world-readable. `memory/MEMORY_*.md` is gitignored because a machine-level Codex hook writes turn dumps there (D-001). Enforced in part by `.gitignore` (`.env`, `memory/MEMORY_*.md`). Credentials pasted into code or docs aren't checked; a secret scanner in a pre-commit hook would be the candidate check.
+2. **Transcript timestamps survive from fetch to output.** Keep each segment's start and duration; never join the text into one string and drop them. Why: screenshots are taken at the times of key moments, so the transcript is the clock. Before you write transcript-fetching code, read `memory/topics/fetching-transcripts.md`. Enforced by: `tests/test_cli.py::test_fetch_saves_the_video_once_and_keeps_segment_times`.
+3. **Tests don't call YouTube or a model.** Use saved fixtures, and make live calls only when the user asks. Why: YouTube blocks IPs that send many requests, and model calls cost money. Enforced by: the autouse `offline` fixture in `tests/conftest.py`, which fails any test that opens a network connection. Live calls outside tests are not enforced; ask first.
 
 ## Done means
 
@@ -46,7 +46,7 @@ Repo memory is shared by every agent and person working here. It holds what the 
 - **During work**, append notes to `memory/log/YYYY-MM-DD-<slug>.md`: one file per session, at most about 30 lines. Never overwrite another session's log.
 - **Durable lessons** (a convention, a gotcha, a decision, a correction from the user) go in `memory/topics/<slug>.md`, with one line added to `MEMORY.md`. If a topic is wrong or stale, edit or delete it. Don't append a "supersedes" note.
 - **Not memory:** progress status, PR numbers, deploy SHAs (git and PRs hold those), secrets, and personal details about people.
-- If the user corrects you in a way that will apply again, save it as a `feedback` topic with the reason.
+- If the user corrects you in a way that will apply again, first propose a check that makes the mistake impossible (structure, a type, a lint rule whose message names the fix, or a test; see "Corrections" in `memory/README.md`). Save a `feedback` topic, with its reason and when it applies, only for what needs judgment.
 - If `MEMORY.md` is over 150 lines, distill before adding more (see `memory/README.md`).
 
 ## Skills

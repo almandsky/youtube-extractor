@@ -8,9 +8,9 @@ Last distilled: 2026-12-14
 
 ## Current focus
 
-- 2026-12-14: new repo with no code yet. First goal: for one video URL, save the timestamped transcript, the metadata, and screenshots of the key moments.
+- 2026-12-14: the first version extracts one video end to end (transcript, metadata, reviewed screenshots), through the `youtube-extract` and `youtube-find` skills.
 
 ## Topics
 
 - [Agent setup](memory/topics/agent-setup.md) — where instructions, memory and skills live, and how they are maintained
-- [Fetching transcripts](memory/topics/fetching-transcripts.md) — before writing transcript code: the API that works, errors to retry or not, proxy trap, metadata via yt-dlp
+- [Fetching transcripts](memory/topics/fetching-transcripts.md) — before writing transcript code: the API that works, errors to retry or not, AI-dub language trap, proxy trap, metadata via yt-dlp

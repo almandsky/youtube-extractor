@@ -46,9 +46,12 @@ evidence: <commit, PR, log file, or "user, YYYY-MM-DD">
 
 **Why:** <the reason, or the incident that taught it>
 **How to apply:** <when it matters and what to do>
+**Applies when:** <the situations it covers, and any it doesn't; required for `feedback` topics>
 ```
 
 Link related topics with `[[slug]]`.
+
+A `feedback` topic must say when it applies. A correction given for one task tends to get applied everywhere afterwards, and the scope line is what stops that. `check_memory.py` reports a `feedback` topic without one.
 
 ## Log format
 
@@ -62,6 +65,18 @@ agent: <claude | codex | antigravity | person>
 - Learned: <anything worth a topic; mark it "-> topic?">
 - Open: <what the next session should know or pick up>
 ```
+
+## Corrections: checks before prose
+
+A note can be skipped; a check can't. When a mistake could happen again, fix it at the highest level that works, and write prose only for what needs judgment:
+
+1. **Structure:** one supported way to do the task, one owner for each piece of state, internals that can't be imported from outside, and no old way left to copy.
+2. **Types**, so the wrong value can't be written.
+3. **A lint rule or check script** whose error names the fix: the file, function or pattern to use instead. If the pattern is already common, fail only when a change adds more (a baseline or ratchet). An allowed exception sits on its line, with a marker and the reason.
+4. **A test** of the behavior, one that fails when the behavior breaks.
+5. **Prose:** a rule in `AGENTS.md` or a `feedback` topic, with when it applies.
+
+Prove a new check fails on the mistake it is meant to stop. A check that changes code goes into the task's change, or is proposed as a follow-up if it falls outside the task. In `AGENTS.md`, each rule ends with what enforces it (`Enforced by: <check>`), or with `Not enforced` and why it needs judgment. Once a check enforces a rule, shorten the rule to its reason and the pointer.
 
 ## Writing rules
 
@@ -84,5 +99,5 @@ Distill when `MEMORY.md` passes 150 lines, when about 10 logs have piled up sinc
 
 ## Checking memory
 
-`python3 .agents/check_memory.py` reports an index over budget, too many undistilled logs, topics with broken frontmatter or an unknown type, index lines without topics, and stray files in `memory/`. Nothing runs it automatically unless the repo installed the Claude Code SessionStart hook (`init_project.py --hooks`). Run it after you change memory, and before opening a PR that touches `memory/` (`--strict` exits 1 on any problem).
+`python3 .agents/check_memory.py` reports an index over budget, too many undistilled logs, topics with broken frontmatter or an unknown type, `feedback` topics without an "Applies when" line, index lines without topics, and stray files in `memory/`. Nothing runs it automatically unless the repo installed the Claude Code SessionStart hook (`init_project.py --hooks`). Run it after you change memory, and before opening a PR that touches `memory/` (`--strict` exits 1 on any problem).
 

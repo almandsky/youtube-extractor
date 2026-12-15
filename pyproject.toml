@@ -3,6 +3,8 @@ name = "youtube-extractor"
 version = "0.1.0"
 description = "Extract a YouTube video's timestamped transcript, metadata and key-moment screenshots into a folder per video"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = [
     "imageio-ffmpeg>=0.6",

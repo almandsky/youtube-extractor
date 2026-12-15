@@ -79,3 +79,8 @@ The skills run these for you. Inside the clone, put `uv run` in front.
 ## Development
 
 `uv run pytest` runs the tests. They never contact YouTube. Agents and contributors start with [AGENTS.md](AGENTS.md).
+
+## License
+
+[MIT](LICENSE). It covers this project's code, not the videos, transcripts or screenshots you extract: those belong to the
+people who made them.

@@ -7,6 +7,13 @@ Write the prediction **before** you see the result, and fill in the outcome afte
 
 Outcomes: `pending` · `kept` (it fixed what it predicted) · `narrowed` (kept, with a condition) · `rejected` (made things worse or did nothing; say what) · `not evaluated` (never got a fair test; say why).
 
+## L-002 · 2026-12-14 · AGENTS.md > Map and Commands; skills youtube-extract and youtube-find
+- **Problem:** the first code landed, so Map and Commands were placeholders. The owner asked for skills that any coding agent can use.
+- **Change:** filled in Map and Commands (no rule changed), and added the two skills.
+- **Predicts:** (1) given a YouTube link, an agent runs fetch, frames and finish without reading the source; (2) it opens the sheets and replaces bad frames instead of keeping the exact transcript time; (3) asked about an earlier video, it runs `find` before fetching again. Check in the next few extractions, at least one of them with Codex or Antigravity.
+- **Models:** written by Claude for Claude Code, Codex and Antigravity. Tested so far only by the author, on one video.
+- **Outcome:** pending
+
 ## L-001 · 2026-12-14 · initial agent setup
 - **Problem:** a new, empty, public repo. Nothing yet told agents what it is for, what is known about fetching transcripts, or what must never be committed.
 - **Change:** project-init scaffold: `AGENTS.md` (the purpose; rules for a public repo, transcript timestamps and no live calls in tests), `CLAUDE.md`/`GEMINI.md` imports, `MEMORY.md` with the `fetching-transcripts` topic seeded from knowledge-graph-system, `docs/decisions.md` (D-001, D-002, Q-1, Q-2), and `.gitignore` lines for `memory/MEMORY_*.md` and `.env`.

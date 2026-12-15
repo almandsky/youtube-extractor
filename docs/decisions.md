@@ -7,10 +7,23 @@ A decision can replace an earlier one; the earlier one stays, marked as replaced
 
 | # | Question | Options | Recommended default | Raised |
 |---|---|---|---|---|
-| Q-1 | Where do downloaded videos, frames and other output go, and are any committed? | (a) a gitignored output folder; (b) commit sample output | (a). The repo is public, and videos and frames are third-party content. Commit only small test fixtures you're allowed to share. | 2026-12-14 |
-| Q-2 | How are key moments chosen? | (a) a model reads the timestamped transcript (plus the video's chapters, if it has any) and picks times, then frames are cut at those times; (b) scene-change detection first, then a model ranks the scenes; (c) a vision model looks at sampled frames | (a), because it is cheapest and the transcript already carries the meaning. Snapping to a nearby scene change can come later. Which model, and any cost limit per video, are decided with it. | 2026-12-14 |
 
 ## Decided
+
+### D-005 · uv is the only prerequisite; ffmpeg and Deno come as Python packages · 2026-12-14
+Status: accepted
+Reason: the owner left the language open ("easier / simpler"). Python stays (D-002), because both YouTube libraries are Python. `imageio-ffmpeg` and `yt-dlp[deno]` bundle the binaries, so nobody needs `sudo` or a separate runtime. It costs about 40 MB of download for Deno. Installing for use outside this repo is an optional editable `uv tool install`, so there is still one `videos/` library.
+Alternatives considered: Node.js, which would still have to run `yt-dlp`; asking people to install `ffmpeg` and a JavaScript runtime.
+
+### D-004 · The coding agent that runs the skill chooses the key moments and reviews the frames · 2026-12-14
+Status: accepted (answers Q-2)
+Reason: the owner's choice. The agent reads the timestamped transcript and picks times, looks at a few frames near each one, and adjusts. No API key, and no model calls in the code. The video is downloaded whole, frames are cut with ffmpeg, and the video is then deleted.
+Alternatives considered: scene-change detection first; a vision model over sampled frames; seeking in the remote stream without downloading.
+
+### D-003 · Output goes to a gitignored `videos/<video id>/`, with a generated `INDEX.md` · 2026-12-14
+Status: accepted (answers Q-1)
+Reason: the owner's choice. The repo is public, and the content belongs to others. The index is rebuilt from the folders, so it can't drift from them.
+Alternatives considered: committing sample output.
 
 ### D-002 · Python, with yt-dlp, and transcripts the way knowledge-graph-system fetches them · 2026-12-14
 Status: accepted

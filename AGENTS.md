@@ -13,13 +13,18 @@ Don't bulk-read `memory/log/`. Logs are raw notes waiting to be distilled.
 
 ## Map
 
-- No code yet. Add one line per folder as it appears, and the files people edit most.
+- `src/youtube_extractor/`: the `youtube-extractor` command. `cli.py` (the commands), `youtube.py` (every call to YouTube), `frames.py` (ffmpeg), `store.py` (folders, `INDEX.md`, search).
+- `.agents/skills/`: `youtube-extract` (the workflow an agent follows) and `youtube-find` (look up earlier videos). If you change a command's options or output, update the skills and `README.md` too.
+- `tests/`: offline; `conftest.py` blocks network connections.
+- `videos/`: extracted videos, one folder per video ID, plus the generated `INDEX.md`. Gitignored (D-003).
 - Stack: Python. `youtube-transcript-api` for transcripts, `yt-dlp` for metadata and for the video that screenshots are cut from (D-002).
-- `docs/decisions.md`: where output goes and how key moments are chosen are still open there.
+- `docs/decisions.md`: decisions made, and questions still open.
 
 ## Commands
 
-- None yet. When code lands, add setup, the narrowest test command, and how to run a single test. Keep only commands that work.
+- Setup: `uv sync` (needs Python 3.11+; uv finds or installs one. Don't use the system `python3`)
+- Run: `uv run youtube-extractor --help`
+- Test: `uv run pytest`; a single test: `uv run pytest tests/test_cli.py -k finish`
 
 ## Rules
 

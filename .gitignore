@@ -7,3 +7,9 @@ reports/agent-learning/
 memory/MEMORY_*.md
 # credentials, such as proxy logins (AGENTS.md rule 1)
 .env
+# extracted videos: third-party content, never committed (D-003)
+/videos/
+# Python
+.venv/
+__pycache__/
+.pytest_cache/

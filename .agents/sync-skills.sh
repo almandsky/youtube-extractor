@@ -6,6 +6,7 @@
 #   --check  report what would change and exit 1 if anything is out of sync; writes nothing
 # A real folder in .claude/skills (a Claude-only skill) is never touched. Copies made by --copy carry a
 # marker file, so later runs can tell them apart from Claude-only folders and remove them when the skill goes.
+# A plain file there is replaced: without symlink rights, Git checks a symlink out as a small text file.
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 src="$root/.agents/skills"
@@ -21,11 +22,15 @@ for a in "$@"; do
 done
 [ $check -eq 1 ] || mkdir -p "$dst"
 changed=0
+# The new link or copy is made here first, so a failure never leaves a skill missing. One command per line:
+# `set -e` ignores a failure inside an && chain.
+new="$dst/.sync-skills.$$"
+trap 'rm -rf "$new"' EXIT
 for dir in "$src"/*/; do
   [ -f "$dir/SKILL.md" ] || continue
   name="$(basename "$dir")"
   target="$dst/$name"
-  if [ -e "$target" ] && [ ! -L "$target" ] && [ ! -f "$target/$marker" ]; then
+  if [ -d "$target" ] && [ ! -L "$target" ] && [ ! -f "$target/$marker" ]; then
     echo "skip $name: .claude/skills/$name is a real folder (a Claude-only skill?); move it to .agents/skills to share it" >&2
     continue
   fi
@@ -34,12 +39,20 @@ for dir in "$src"/*/; do
     if [ -L "$target" ] && [ "$(readlink "$target")" = "$want" ]; then continue; fi
     changed=1
     if [ $check -eq 1 ]; then echo "would link $name"; continue; fi
-    rm -rf "$target" && ln -s "$want" "$target" && echo "linked $name"
+    ln -s "$want" "$new"
+    [ -L "$new" ] || { echo "can't create symlinks here; run with --copy" >&2; exit 1; }
+    rm -rf "$target"
+    mv "$new" "$target"
+    echo "linked $name"
   else
     if [ ! -L "$target" ] && [ -f "$target/$marker" ] && diff -rq -x "$marker" "${dir%/}" "$target" >/dev/null 2>&1; then continue; fi
     changed=1
     if [ $check -eq 1 ]; then echo "would copy $name"; continue; fi
-    rm -rf "$target" && cp -R "${dir%/}" "$target" && touch "$target/$marker" && echo "copied $name"
+    cp -R "${dir%/}" "$new"
+    touch "$new/$marker"
+    rm -rf "$target"
+    mv "$new" "$target"
+    echo "copied $name"
   fi
 done
 # remove links into .agents/skills whose target is gone, and copies of skills deleted from .agents/skills
@@ -54,7 +67,9 @@ for entry in "$dst"/*; do
   fi
   [ $stale -eq 1 ] || continue
   changed=1
-  if [ $check -eq 1 ]; then echo "would remove stale $name"; else rm -rf "$entry" && echo "removed stale $name"; fi
+  if [ $check -eq 1 ]; then echo "would remove stale $name"; continue; fi
+  rm -rf "$entry"
+  echo "removed stale $name"
 done
 if [ $check -eq 1 ] && [ $changed -eq 1 ]; then exit 1; fi
 exit 0

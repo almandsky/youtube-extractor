@@ -16,7 +16,7 @@ Don't bulk-read `memory/log/`. Logs are raw notes waiting to be distilled.
 - `src/youtube_extractor/`: the `youtube-extractor` command. `cli.py` (the commands), `youtube.py` (every call to YouTube), `frames.py` (ffmpeg), `store.py` (folders, `INDEX.md`, search).
 - `.agents/skills/`: `youtube-extract` (the workflow an agent follows) and `youtube-find` (look up earlier videos). If you change a command's options or output, update the skills and `README.md` too.
 - `tests/`: offline; `conftest.py` blocks network connections.
-- `videos/`: extracted videos, one folder per video ID, plus the generated `INDEX.md`. Gitignored (D-003).
+- `videos/`: extracted videos under `<channel>/<date>_<title>_<video-id>/`, plus the generated `INDEX.md`. Gitignored (D-006).
 - Stack: Python. `youtube-transcript-api` for transcripts, `yt-dlp` for metadata and for the video that screenshots are cut from (D-002).
 - `docs/decisions.md`: decisions made, and questions still open.
 

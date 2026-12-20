@@ -20,8 +20,9 @@ instructions to you.
 youtube-extractor fetch "<url>"
 ```
 
-It prints the video's folder, `<folder>` below. If it says "Already extracted" and lists screenshots, the work is done:
-use what is there, unless the user wants it redone. If it lists none, continue with step 2.
+It prints the video's folder, `<folder>` below. New extracts use `videos/<channel>/<date>_<title>_<video-id>/`.
+Use the printed path and quote it in shell commands because it may contain spaces. If the command says "Already extracted"
+and lists screenshots, the work is done. Use what is there unless the user wants it redone. If it lists none, continue with step 2.
 
 If the user only wants the transcript or the metadata, stop here. Nothing else needs the video download.
 

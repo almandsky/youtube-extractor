@@ -7,6 +7,13 @@ Write the prediction **before** you see the result, and fill in the outcome afte
 
 Outcomes: `pending` · `kept` (it fixed what it predicted) · `narrowed` (kept, with a condition) · `rejected` (made things worse or did nothing; say what) · `not evaluated` (never got a fair test; say why).
 
+## L-004 · 2026-12-20 · channel folders in the project map and skills
+- **Problem:** The project map described ID-only folders and the search skill assumed that a video folder was one level below the library root.
+- **Change:** Document the channel layout in `AGENTS.md` and in both skills. Read the actual folder from the CLI and search transcript files at either depth.
+- **Predicts:** Agents will open the correct path for both layouts, including folders with spaces, without guessing from the ID.
+- **Models:** Codex.
+- **Outcome:** pending
+
 ## L-003 · 2026-12-15 · rules name their enforcer; corrections become checks first
 - **Problem:** rules were prose, with nothing saying which were checked. Two already were: rule 3 by the `offline` fixture from the first day of code, and rule 2 by a CLI test. A correction saved only as a `feedback` topic stays unchecked, with no scope.
 - **Change:**

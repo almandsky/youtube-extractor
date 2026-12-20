@@ -10,6 +10,10 @@ A decision can replace an earlier one; the earlier one stays, marked as replaced
 
 ## Decided
 
+### D-006 · Organize the library by channel and upload date · 2026-12-20
+Status: accepted (replaces D-003's folder layout)
+Reason: the owner chose `videos/<channel>/<date>_<title>_<video-id>/` so the library can be browsed by channel. Keep the ID for command lookup, even when a title changes. The library remains gitignored and the index is generated. Use `index --migrate` to move earlier extracts using their saved metadata.
+
 ### D-005 · uv is the only prerequisite; ffmpeg and Deno come as Python packages · 2026-12-14
 Status: accepted
 Reason: the owner left the language open ("easier / simpler"). Python stays (D-002), because both YouTube libraries are Python. `imageio-ffmpeg` and `yt-dlp[deno]` bundle the binaries, so nobody needs `sudo` or a separate runtime. It costs about 40 MB of download for Deno. Installing for use outside this repo is an optional editable `uv tool install`, so there is still one `videos/` library.
@@ -21,7 +25,7 @@ Reason: the owner's choice. The agent reads the timestamped transcript and picks
 Alternatives considered: scene-change detection first; a vision model over sampled frames; seeking in the remote stream without downloading.
 
 ### D-003 · Output goes to a gitignored `videos/<video id>/`, with a generated `INDEX.md` · 2026-12-14
-Status: accepted (answers Q-1)
+Status: accepted (answers Q-1), folder layout replaced by D-006
 Reason: the owner's choice. The repo is public, and the content belongs to others. The index is rebuilt from the folders, so it can't drift from them.
 Alternatives considered: committing sample output.
 

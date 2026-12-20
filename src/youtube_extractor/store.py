@@ -1,13 +1,16 @@
-"""Where extracted videos live on disk: one folder per video ID, plus INDEX.md rebuilt from those folders."""
+"""Organize extracted videos by channel and rebuild INDEX.md from their folders."""
 
 import json
 import os
 import re
+from collections.abc import Iterator
 from pathlib import Path
+from urllib.parse import quote
 
 from .errors import ExtractorError
 
 VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
+VIDEO_FOLDER = re.compile(rf".+_{VIDEO_ID.pattern}")
 
 
 def videos_dir() -> Path:
@@ -23,8 +26,65 @@ def videos_dir() -> Path:
     return checkout / "videos"
 
 
-def video_dir(video_id: str) -> Path:
-    return videos_dir() / video_id
+def legacy_folders(root: Path) -> Iterator[Path]:
+    for path in root.glob("*/metadata.json"):
+        if VIDEO_ID.fullmatch(path.parent.name):
+            yield path.parent
+
+
+def video_dir(video_id: str) -> Path | None:
+    """Find an existing extract by ID, including folders from before channel grouping."""
+    root = videos_dir()
+    folders = [path.parent for path in root.glob(f"*/*_{video_id}/metadata.json")]
+    legacy = root / video_id
+    if (legacy / "metadata.json").is_file():
+        folders.append(legacy)
+    if len(folders) > 1:
+        raise ExtractorError(f"Multiple folders for {video_id}: {', '.join(map(str, sorted(folders)))}")
+    return folders[0] if folders else None
+
+
+def folder_name(value: str | None, fallback: str, max_bytes: int) -> str:
+    safe = re.sub(r'[<>:"/\\|?*\x00-\x1f\x7f]+', "-", value or "")
+    safe = " ".join(safe.split()).strip(" .")
+    if re.fullmatch(r"(?:CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])(?:\..*)?", safe, re.IGNORECASE):
+        safe = f"_{safe}"
+    return safe.encode("utf-8")[:max_bytes].decode("utf-8", errors="ignore").rstrip(" .") or fallback
+
+
+def new_video_dir(meta: dict) -> Path:
+    root = videos_dir()
+    channel = folder_name(meta.get("channel"), "Unknown channel", 120)
+    alternate = root / f"{channel} (channel)"
+    if channel.casefold() == "index.md" or (
+        VIDEO_ID.fullmatch(channel) and ((root / channel / "metadata.json").is_file() or alternate.is_dir())
+    ):
+        channel = alternate.name
+    title = folder_name(meta.get("title"), "Untitled", 200)
+    day = meta.get("upload_date") or "undated"
+    if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", day):
+        day = "undated"
+    return root / channel / f"{day}_{title}_{meta['id']}"
+
+
+def migrate_videos() -> int:
+    """Move complete legacy folders using their saved metadata. Preserve all their contents."""
+    moves = []
+    for folder in sorted(legacy_folders(videos_dir())):
+        meta = read_json(folder / "metadata.json")
+        if not isinstance(meta, dict) or meta.get("id") != folder.name:
+            raise ExtractorError(f"Metadata ID does not match the folder {folder}")
+        video_dir(meta["id"])  # Detect an existing extract with the same ID before moving anything.
+        destination = new_video_dir(meta)
+        if destination.exists() or destination.is_symlink():
+            raise ExtractorError(f"Cannot move {folder} to {destination}: path already in use")
+        if destination.parent.exists() and not destination.parent.is_dir():
+            raise ExtractorError(f"Cannot create channel folder {destination.parent}: path already in use")
+        moves.append((folder, destination))
+    for folder, destination in moves:
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        folder.rename(destination)
+    return len(moves)
 
 
 def write_text(path: Path, text: str) -> None:
@@ -84,10 +144,13 @@ def load_videos() -> list[dict]:
     """Every extracted video, newest extraction first: its metadata, moments and folder."""
     videos = []
     root = videos_dir()
-    for path in root.glob("*/metadata.json") if root.is_dir() else []:
-        if VIDEO_ID.fullmatch(path.parent.name):
-            moments = read_json(path.parent / "moments.json", [])
-            videos.append({"meta": read_json(path), "moments": moments, "dir": path.parent})
+    folders = list(legacy_folders(root))
+    folders.extend(path.parent for path in root.glob("*/*_*/metadata.json")
+                   if VIDEO_FOLDER.fullmatch(path.parent.name))
+    for folder in folders:
+        meta = read_json(folder / "metadata.json")
+        moments = read_json(folder / "moments.json", [])
+        videos.append({"meta": meta, "moments": moments, "dir": folder})
     return sorted(videos, key=lambda v: v["meta"]["extracted_at"], reverse=True)
 
 
@@ -95,6 +158,7 @@ def rebuild_index() -> Path:
     def cell(text) -> str:
         return re.sub(r"([\\|\[\]<>*_`])", r"\\\1", " ".join(str(text or "").split()))
 
+    root = videos_dir()
     lines = [
         "# Extracted videos",
         "",
@@ -106,12 +170,13 @@ def rebuild_index() -> Path:
     for v in load_videos():
         m = v["meta"]
         shots = sum(1 for x in v["moments"] if x.get("image"))
+        link = quote(v["dir"].relative_to(root).as_posix())
         lines.append(
             f"| {m['extracted_at'][:10]} | {cell(m['title'])} | {cell(m['channel'])} | {m['upload_date'] or ''} "
             f"| {clock(m['duration'] or 0)} | {(m['transcript'] or {}).get('language_code', 'none')} | {shots or 'none yet'} "
-            f"| [{m['id']}](./{m['id']}/) |"
+            f"| [{m['id']}](./{link}/) |"
         )
-    path = videos_dir() / "INDEX.md"
+    path = root / "INDEX.md"
     write_text(path, "\n".join(lines) + "\n")
     return path
 

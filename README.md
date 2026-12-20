@@ -46,16 +46,24 @@ To uninstall, run `uv tool uninstall youtube-extractor` and delete those links.
 ```
 videos/
   INDEX.md                  every extracted video: date, title, channel, length, link to its folder
-  <video id>/
-    metadata.json           title, channel, dates, counts, tags, chapters, description
-    transcript.md           for reading, with a time on each line
-    transcript.json         every caption segment with its start and duration
-    moments.json            the key moments: time, title, why it matters, image
-    screenshots/            one image per moment, up to 1080p, named by its time
+  <channel>/
+    <date>_<title>_<video-id>/
+      metadata.json         title, channel, dates, counts, tags, chapters, description
+      transcript.md         for reading, with a time on each line
+      transcript.json       every caption segment with its start and duration
+      moments.json          the key moments: time, title, why it matters, image
+      screenshots/          one image per moment, up to 1080p, named by its time
 ```
+
+The date is the YouTube upload date (`YYYY-MM-DD`, or `undated` if unavailable). Folder names keep spaces and Unicode and
+replace characters that are unsafe in paths. `fetch` and `find` print the actual folder. A forced refresh keeps the
+existing folder path even if the video's title or channel name has changed.
 
 `videos/` is gitignored, because the content belongs to the people who made it. `INDEX.md` is rebuilt from the folders, so
 you can delete a video's folder and run `youtube-extractor index`.
+
+Older `videos/<video-id>/` folders still work. Run `youtube-extractor index --migrate` to move them into channel folders
+from their saved metadata and refresh the index. This works offline and preserves transcripts and screenshots.
 
 ## Commands
 
@@ -67,7 +75,7 @@ The skills run these for you. Inside the clone, put `uv run` in front.
 | `youtube-extractor frames <id> 2:03 12:11` | Cut frames around some times to look at. `--offsets -5 0 5` changes where it looks. |
 | `youtube-extractor finish <id>` | Save the screenshots listed in `moments.json`, then delete the downloaded video. `--keep-video` keeps it. |
 | `youtube-extractor find <words or url>` | Look up extracted videos. With no words, list them all. |
-| `youtube-extractor index` | Rebuild `INDEX.md`. |
+| `youtube-extractor index` | Rebuild `INDEX.md`. `--migrate` moves older ID-only folders first. |
 
 ## Troubleshooting
 

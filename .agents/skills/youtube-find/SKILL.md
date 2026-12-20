@@ -18,10 +18,12 @@ It searches the ID, title, channel, tags, description and moment titles, and pri
 means nothing matched. Then try fewer words, or search what was said:
 
 ```bash
-grep -il "revert rate" <videos folder>/*/transcript.md
+rg -il --glob transcript.md "revert rate" "<videos folder>"
 ```
 
-The videos folder is the parent of any folder that `find` prints. It also holds `INDEX.md`, a table of every video.
+The videos folder defaults to `videos/` in the checkout and can be set with `YOUTUBE_EXTRACTOR_DIR`. It holds `INDEX.md`,
+a table of every video. New extracts are grouped as `<channel>/<date>_<title>_<video-id>/` under that folder. Use the path
+printed by `find` to open an extract.
 
 ## What is in a video's folder
 
